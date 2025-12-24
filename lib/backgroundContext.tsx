@@ -64,23 +64,22 @@ function fetchNewBackground(): string {
 }
 
 export function BackgroundProvider({ children }: { children: ReactNode }) {
-  const [backgroundUrl, setBackgroundUrl] = useState<string>('');
-  const [isLoaded, setIsLoaded] = useState(false);
+  // 使用初始化函数立即获取背景URL，避免首次加载延迟
+  const [backgroundUrl, setBackgroundUrl] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
 
-  useEffect(() => {
-    // 首次加载时获取背景图片
     const cached = getCachedBackground();
-
     if (cached) {
-      // 使用缓存的图片
-      setBackgroundUrl(cached);
-    } else {
-      // 获取新图片
-      const newUrl = fetchNewBackground();
-      setBackgroundUrl(newUrl);
-      setCachedBackground(newUrl);
+      return cached;
     }
-  }, []);
+
+    // 生成新URL并立即缓存
+    const newUrl = fetchNewBackground();
+    setCachedBackground(newUrl);
+    return newUrl;
+  });
+
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const setLoaded = useCallback(() => {
     setIsLoaded(true);
